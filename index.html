@@ -113,6 +113,51 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:rgba
 .msg.info .nm{color:var(--accent)}
 .msg.info .bb{max-width:none;background:transparent;border:1px dashed #3b3a42;border-radius:16px;color:var(--nar);font-size:.9em}
 .msg.info .bb i{color:inherit}
+/* 夢の札（zeta の dream プラグインの札: ☾・「〜の夢」・のぞく）。返答のすぐ下に付ける */
+.msg.dream{margin-top:-14px}
+.msg.dream .ic{justify-self:center;width:1.1em;height:1.1em;margin-top:.32em;color:#c7d2fe}
+.dr-card{display:flex;align-items:center;gap:10px;width:100%;min-height:1.75em;color:#d1d5db;font-size:.94em}
+.dr-card b{flex:1;min-width:0;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-pages,.dr-none{flex:none;font-size:.86em;color:var(--muted)}
+.dr-peek{flex:none;padding:.28em .95em;border:0;border-radius:999px;background:rgba(255,255,255,.05);color:#c7d2fe;font-size:.86em;line-height:1.5}
+.dr-peek:hover{background:rgba(255,255,255,.1)}
+.dr-full{margin-top:.8em;color:var(--nar)}
+.dr-full p{margin:0 0 .7em}
+.dr-fold{padding:.2em .9em;border:1px solid var(--line);border-radius:999px;background:var(--btn);font-size:.84em}
+.dr-mark{display:flex;align-items:center;gap:.45em;font-size:.84em;color:var(--muted)}
+.dr-mark svg{width:1em;height:1em;color:#a5b4fc;flex:none}
+/* 夢の画面: 画面いっぱいの暗い星空。本文は 1 行 21 字ほどの中央寄せ（zeta のページ分けと同じ字数） */
+#dream{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+  background:#141318;color:#f3f4f6;overflow:hidden;overscroll-behavior:contain}
+#dream[open]{display:flex;flex-direction:column}
+#dream::backdrop{background:#000}
+html:has(#dream[open]){overflow:hidden}  /* 開いている間は裏の一覧を動かさない（スクロールバーも夢の画面の上に出ないように） */
+.dr-sky{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 70% at 88% 0%,rgba(150,155,190,.16),transparent 60%),radial-gradient(70% 45% at 8% 92%,rgba(110,105,170,.12),transparent 70%),
+  repeating-conic-gradient(from 200deg at 100% 0%,rgba(255,255,255,.007) 0deg 2deg,transparent 2deg 7deg),linear-gradient(#18171d,#131217 55%,#16151c)}
+.dr-star{position:absolute;width:var(--s);height:var(--s);fill:#c9cbe6;filter:drop-shadow(0 0 6px rgba(190,195,255,.65));animation:drTw 4.2s ease-in-out var(--d) infinite alternate}
+@keyframes drTw{from{opacity:.45;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+.dr-crescent{position:absolute;left:7%;bottom:15%;width:min(18vw,150px);height:min(18vw,150px);fill:#3a3a4c;opacity:.85;transform:rotate(-28deg)}
+.dr-head{position:relative;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.dr-head h2{margin:0;text-align:center;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-moon{justify-self:end;width:30px;height:30px;fill:#d6d8ff;filter:drop-shadow(0 0 8px rgba(200,205,255,.45))}
+.dr-round{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.05);color:#e5e7eb}
+.dr-round:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.dr-round:disabled{opacity:.3;cursor:default}
+.dr-round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#drNext,#drPrev{color:#c7d2fe}
+.dr-stage{position:relative;flex:1;min-height:0;cursor:pointer;user-select:text}
+.dr-page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;
+  padding:32px 24px;font-size:clamp(15px,calc((100vw - 48px) / 21),21px);line-height:2;text-align:center;
+  transition:opacity .7s ease-out .1s,filter .7s ease-out .1s,transform .7s ease-out .1s}
+.dr-in{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:1.75em}  /* 短いページは真ん中、長いページは上から読めるように */
+.dr-page p{max-width:21em;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dr-page i{color:#c4c3d0}
+.dr-page.out{opacity:0;filter:blur(8px);transform:translateY(-6px);transition-duration:.3s;transition-delay:0s;transition-timing-function:ease-in}
+.dr-page.pre{opacity:0;filter:blur(8px);transform:translateY(8px);transition:none}
+.dr-foot{position:relative;display:flex;align-items:center;justify-content:space-between;padding:10px 28px max(22px,env(safe-area-inset-bottom))}
+#drNo{font-size:14px;color:#9ca3af;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){.dr-star{animation:none}.dr-page{transition:none}}
 
 /* 未読み込み時 */
 .empty{max-width:760px;margin:0 auto;padding:12vh 16px}
@@ -245,6 +290,24 @@ html.playing{overflow:hidden}
 .pl-np>*{margin:0}
 .pl-np>*+*{margin-top:.7em}
 .pl-np i{color:#c4c3c9}
+.pl-nar.dream{height:80vh}
+.pl-nar.dream .pl-nar-list{text-align:center;padding:40vh 0}
+.pl-nar.dream .pl-nar-mask{-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.play[data-mask] .pl-nar.dream .pl-nar-mask{-webkit-mask-image:none;mask-image:none}
+.pl-dream{color:#eceaf4}
+.pl-dr-h{display:flex;align-items:center;justify-content:center;gap:.45em;margin-bottom:1.8em;font-size:.9em;font-weight:700;color:#e6e6fa;letter-spacing:.04em}
+.pl-dr-h svg{width:1.15em;height:1.15em;fill:#d6d8ff}
+.pl-dr-h span{margin-left:.7em;font-weight:400;color:#9ca3af;font-variant-numeric:tabular-nums}
+.pl-dr-b{display:flex;flex-direction:column;align-items:center}
+.pl-dr-b>*{margin:0;max-width:21em}
+.pl-dr-b>*+*{margin-top:1.4em}
+.pl-dream i{color:#c4c3d0}
+.play[data-theme="light"] .pl-nar.dream .pl-nar-list{font-weight:350;color:#eceaf4;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.play[data-theme="light"] .pl-dream i{color:#c4c3d0}
+.play[data-theme="light"].dreaming .pl-hud{color:#e6e6ee}
+.play[data-theme="light"].dreaming :is(.pl-lbl,.pl-count span,.pl-no){color:#9a9aa3}
+.play[data-theme="light"].dreaming :is(.pl-title,.pl-scene){color:#b8b8c2}
+.play[data-theme="light"].dreaming .pl-bar{background:rgba(255,255,255,.16)}
 .pl-panel.done .pl-next{animation:plBlink 1.1s linear infinite}
 @keyframes plBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
 .pl-ctrl{position:absolute;left:50%;bottom:18px;z-index:1;display:flex;align-items:center;gap:2px;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(28,27,31,.84);transform:translateX(-50%);transition:opacity .3s}
@@ -594,6 +657,29 @@ html.busy-on{overflow:hidden}
   <ul id="libList"></ul>
 </dialog>
 
+<dialog id="dream" aria-labelledby="drTitle">
+  <div class="dr-sky" aria-hidden="true">
+    <svg class="dr-star" style="left:12%;top:11%;--s:26px;--d:0s" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0z"/></svg>
+    <svg class="dr-star" style="left:38%;top:5%;--s:14px;--d:1.3s" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0z"/></svg>
+    <svg class="dr-star" style="left:91%;top:31%;--s:22px;--d:.6s" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0z"/></svg>
+    <svg class="dr-star" style="left:8%;top:53%;--s:18px;--d:2.1s" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0z"/></svg>
+    <svg class="dr-star" style="left:85%;top:71%;--s:28px;--d:1.7s" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0z"/></svg>
+    <svg class="dr-star" style="left:27%;top:86%;--s:20px;--d:.9s" viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0z"/></svg>
+    <svg class="dr-crescent" viewBox="0 0 24 24"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8a8.6 8.6 0 1 0 11.3 11.3z"/></svg>
+  </div>
+  <div class="dr-head">
+    <button class="dr-round" id="drClose" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="drTitle"></h2>
+    <svg class="dr-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8a8.6 8.6 0 1 0 11.3 11.3z"/></svg>
+  </div>
+  <div class="dr-stage" id="drStage"><div class="dr-page" id="drPage"></div></div>
+  <div class="dr-foot">
+    <button class="dr-round" id="drPrev" aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <span id="drNo" aria-live="polite"></span>
+    <button class="dr-round" id="drNext" aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  </div>
+</dialog>
+
 <input type="file" id="file" accept=".html,.htm,.json" multiple hidden>
 <input type="file" id="dirInput" webkitdirectory hidden>
 <input type="file" id="avFile" accept="image/*" hidden>
@@ -764,6 +850,18 @@ const EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
 const LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 if (!LOCAL) $('avHint').innerHTML = 'アイコンは、読み込んだ後に「登場人物」から選べます。大きな画像も表示サイズに合わせてきれいに縮小されます。';
 const NAR_ICON = '<svg class="ic" viewBox="0 0 12 10" aria-hidden="true"><path d="M0 1h12M0 5h12M0 9h7" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+// 夢の札の月（塗りの三日月）
+const MOON_PATH = 'M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8a8.6 8.6 0 1 0 11.3 11.3z';
+const DREAM_ICON = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${MOON_PATH}" fill="currentColor"/></svg>`;
+const DREAM_MARK = `<p class="dr-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MOON_PATH}" fill="currentColor"/></svg>夢の札があった返答です（中身は保存されていません）</p>`;
+// 夢の札。中身は「のぞく」で開く夢の画面（#dream）に出す。下の .dr-full はブラウザのページ内検索で当たったときだけ開く（hidden="until-found"）
+function dreamCardHtml(it, i) {
+  const d = it.dream, n = d.pages ? d.pages.length : 0;
+  const act = n ? `<span class="dr-pages">${n}ページ</span><button class="dr-peek" data-dream="${i}" aria-label="${esc(d.title)}をのぞく">のぞく</button>`
+    : '<span class="dr-none">中身は保存されていません</span>';
+  const full = n ? `<div class="dr-full" hidden="until-found">${d.pages.flat().map(t => `<p>${inline(t)}</p>`).join('')}<button class="dr-fold">たたむ</button></div>` : '';
+  return `<article class="msg dream">${DREAM_ICON}<div class="col"><div class="dr-card"><b>${esc(d.title)}</b>${act}</div>${full}</div></article>`;
+}
 
 let speakers = [], speakerIndex = new Map(), rows = null, posKey = '', loadToken = 0;
 let items = [], logMeta = { title: '', savedAt: '' };   // 表示中のログ（再生で使う）
@@ -805,10 +903,55 @@ function parseTalklog(text) {
 
 function fromJson(d) {
   if (!d || !Array.isArray(d.items)) return null;
+  const tool = String(d.tool || '');
   return {
     title: String(d.title || ''), savedAt: d.savedAt || '',
-    items: d.items.map(it => ({ kind: String(it.kind || ''), name: String(it.name || ''), right: !!it.right, body: String(it.body || '') })),
+    items: d.items.map(it => normItem({ kind: String(it.kind || ''), name: String(it.name || ''), right: !!it.right, body: String(it.body || '') }, it.dream, tool)),
   };
+}
+
+// ---------- 夢（zeta の dream プラグイン。返答の下の「☾ 〜の夢 [のぞく]」で開く、ページに分かれた文） ----------
+// 項目の数と body は変えない（読んだ位置・場面の手直しは発言の番号、位置のキーは先頭 3 件の body で覚えているため）。見せ方だけを dream で変える。
+//   talklog 1.4.0〜: dream = { title, pages: [[段落, …], …] }（zeta で読んだページのまま）
+//   1.3.0・1.3.1: dream = true、body = 「☾題」の行 + 段落を改行 1 つでつないだ物 → 1 行を 1 段落とみなし、zeta と同じ計算でページに分ける
+//   1.1.x（zeta の更新前）: 札だけの行を「のぞく」の発言（body「☾〜の夢」）と読んでいた → 中身の無い札
+//   1.2.0: 札の付いた地の文を「のぞく」の発言と読んでいた → 地の文に戻し、夢の札があった印を付ける（版で絞る。名前が「のぞく」の人物を巻き込まない）
+function normItem(o, dream, tool) {
+  o.dream = null;
+  if (dream && typeof dream === 'object' && Array.isArray(dream.pages)) {
+    const pages = dream.pages.map(pg => (Array.isArray(pg) ? pg : [pg]).map(t => String(t ?? '')).filter(t => t.trim())).filter(pg => pg.length);
+    o.dream = { title: String(dream.title || '').trim() || dreamFromBody(o.body).title, pages: pages.length ? pages : dreamFromBody(o.body).pages };
+  } else if (dream) o.dream = dreamFromBody(o.body);
+  else if (o.name === 'のぞく' && !o.right && o.kind === 'speech') {
+    const m = /^☾\s*(\S.*の夢)$/.exec(o.body.trim());
+    if (m) Object.assign(o, { kind: 'narration', name: '', dream: { title: m[1], pages: null } });
+    else if (/^1\.2\.0$/.test(tool)) Object.assign(o, { kind: 'narration', name: '', dreamMark: true });
+  }
+  return o;
+}
+// 1.3.x と、埋め込みデータの無い HTML の夢: 1 行目「☾題」、残りの空でない行をそれぞれ段落に
+function dreamFromBody(body) {
+  const lines = body.replace(/\r\n?/g, '\n').split('\n').map(l => l.trim());
+  const title = (lines.shift() || '').replace(/^☾\s*/, '') || '夢';
+  const pages = bookPages(lines.filter(Boolean));
+  return { title, pages: pages.length ? pages : null };
+}
+// zeta と同じページ分け（bookLayout: 1 行 21 字・1 ページ 12 行。字の幅は U+1100 より前が 0.5、ほかは 1）。
+// 段落の行数 = 段落の各行の max(1, 切り上げ(幅 / 21)) の合計。足すと 12 行を超える段落は次のページへ（ページの最初の段落は超えても置く）
+function bookPages(paras) {
+  const width = t => { let w = 0; for (const c of t) w += c.codePointAt(0) < 4352 ? .5 : 1; return w; };
+  const lines = t => t.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(width(l) / 21)), 0);
+  const pages = [];
+  let cur = [], n = 0;
+  for (const t of paras) {
+    if (!t.trim()) continue;
+    const k = lines(t);
+    if (cur.length && n + k > 12) { pages.push(cur); cur = []; n = 0; }
+    cur.push(t);
+    n += k;
+  }
+  if (cur.length) pages.push(cur);
+  return pages;
 }
 
 // 埋め込みデータが無い talklog HTML 用：表示部分から本文を組み立て直す
@@ -821,12 +964,12 @@ function fromDom(doc) {
     const bb = m.querySelector('.bb');
     if (!bb) return null;
     const ps = bb.querySelectorAll('p');
-    return {
+    return normItem({
       kind: m.classList.contains('nar') ? 'narration' : m.classList.contains('info') ? 'info' : 'speech',
       name: (m.querySelector('.nm')?.textContent || '').trim(),
       right: m.classList.contains('me'),
       body: ps.length ? [...ps].map(md).join('\n ') : md(bb),
-    };
+    }, m.classList.contains('dream'), '');
   }).filter(Boolean);
   const title = (doc.querySelector('h1')?.textContent || doc.title.replace(/\s*—\s*talklog\s*$/, '')).trim();
   return { title, savedAt: '', items };
@@ -866,9 +1009,10 @@ function renderBody(body) {
 
 const isNarration = it => it.kind === 'narration' || (!it.name && !it.right && it.kind !== 'info');
 
-function msgHtml(it) {
+function msgHtml(it, i) {
+  if (it.dream) return dreamCardHtml(it, i);
   const body = renderBody(it.body);
-  if (isNarration(it)) return `<article class="msg nar">${NAR_ICON}<div class="tx">${body}</div></article>`;
+  if (isNarration(it)) return `<article class="msg nar">${NAR_ICON}<div class="tx">${body}${it.dreamMark ? DREAM_MARK : ''}</div></article>`;
   if (it.kind === 'info') {
     return `<article class="msg info"><div class="col">${it.name ? `<div class="nm">${esc(it.name)}</div>` : ''}<div class="bb">${body}</div></div></article>`;
   }
@@ -914,10 +1058,10 @@ function show(data, fallbackTitle, quiet = false) {
 // 箱の高さは文の長さからの見積もり（一度描いた箱は auto で実際の高さを覚える）
 const CHUNK = 200;
 let built = true, pendingJump = null, logDone = 0;   // built: 全件入れ終えた。logDone: 入れ終えた件数
-const estH = it => 64 + 27 * Math.ceil(Math.max(1, it.body.length) / 36);
+const estH = it => it.dream ? 50 : 64 + 27 * Math.ceil(Math.max(1, it.body.length) / 36);
 function chunkHtml(from) {
   let s = '', h = 0;
-  for (let i = from, to = Math.min(items.length, from + CHUNK); i < to; i++) { s += msgHtml(items[i]); h += estH(items[i]); }
+  for (let i = from, to = Math.min(items.length, from + CHUNK); i < to; i++) { s += msgHtml(items[i], i); h += estH(items[i]); }
   return `<div class="ck" style="contain-intrinsic-size:auto ${h}px">${s}</div>`;
 }
 // ビューアを見ているときは 1 回に 40ms ほど進めて読み込み中の表示を更新し、トップや再生の裏では 1 コマの合間に収まる分だけ。
@@ -1337,6 +1481,74 @@ async function storePic(name, rec) {
 $('log').addEventListener('click', e => {
   const av = e.target.closest('.av');
   if (av) openCast(Number(av.dataset.k));
+  const peek = e.target.closest('.dr-peek');
+  if (peek) openDream(Number(peek.dataset.dream));
+  const fold = e.target.closest('.dr-fold');
+  if (fold) fold.parentElement.setAttribute('hidden', 'until-found');
+});
+
+// ---------- 夢の画面（zeta の夢の層に近い見た目。ページは ←→・画面の左右・下のボタンでめくり、Esc か × で閉じる） ----------
+const dream = { i: -1, k: 0, pages: [], busy: 0 };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function openDream(i) {
+  const d = items[i]?.dream;
+  if (!d?.pages) return;
+  Object.assign(dream, { i, k: 0, pages: d.pages });
+  dream.busy++;
+  $('drTitle').textContent = d.title;
+  drawDreamPage();
+  $('drPage').className = 'dr-page';
+  $('dream').showModal();
+  $('drNext').focus();
+}
+function drawDreamPage() {
+  const { k, pages } = dream;
+  $('drPage').innerHTML = `<div class="dr-in">${pages[k].map(t => `<p>${inline(t)}</p>`).join('')}</div>`;
+  $('drPage').scrollTop = 0;
+  $('drNo').textContent = `${k + 1} / ${pages.length}`;
+  $('drPrev').disabled = k <= 0;
+  $('drNext').disabled = k >= pages.length - 1;
+}
+// めくる: 前のページを少しぼかして消し、次のページを下から浮かべる（動きを減らす設定では、すぐ替える）
+function turnDream(k) {
+  k = Math.max(0, Math.min(dream.pages.length - 1, k));
+  if (k === dream.k) return;
+  dream.k = k;
+  const pg = $('drPage'), tok = ++dream.busy;
+  if (reduceMotion.matches) return drawDreamPage();
+  pg.className = 'dr-page out';
+  setTimeout(() => {
+    if (tok !== dream.busy) return;
+    drawDreamPage();
+    pg.className = 'dr-page pre';
+    pg.offsetWidth;  // 浮かべる前の位置を一度決めてから動かす
+    pg.className = 'dr-page';
+  }, 300);
+}
+$('drClose').onclick = () => $('dream').close();
+$('drPrev').onclick = () => turnDream(dream.k - 1);
+$('drNext').onclick = () => turnDream(dream.k + 1);
+$('dream').addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const to = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); return turnDream(e.key === 'Home' ? 0 : dream.pages.length - 1); }
+  if (!to || (e.key === ' ' && e.target.closest('button'))) return;
+  e.preventDefault();
+  turnDream(dream.k + to);
+});
+// ページの左半分で前へ、右半分で次へ（字を選んでいるときと、指でめくった直後は除く）
+let drSwipe = null, drSwiped = 0;
+$('drStage').addEventListener('pointerdown', e => { drSwipe = { x: e.clientX, y: e.clientY }; });
+$('drStage').addEventListener('pointerup', e => {
+  if (!drSwipe) return;
+  const dx = e.clientX - drSwipe.x, dy = e.clientY - drSwipe.y;
+  drSwipe = null;
+  if (e.pointerType !== 'mouse' && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) { drSwiped = performance.now(); turnDream(dream.k + (dx < 0 ? 1 : -1)); }
+});
+$('drStage').addEventListener('click', e => {
+  if (performance.now() - drSwiped < 400 || getSelection().toString()) return;
+  const r = $('drStage').getBoundingClientRect();
+  turnDream(dream.k + (e.clientX < r.left + r.width / 2 ? -1 : 1));
 });
 
 // ---------- フォルダ（中のログを一覧から切り替える） ----------
@@ -1677,16 +1889,16 @@ function revealMask(L) {
 
 // ---- 進め方
 // 一時停止中に送ったとき・戻ったときは、文字送りをせずに全文を出す
-function go(i, instant = false) {
+function go(i, instant = false, fromEnd = false) {
   i = Math.max(0, Math.min(items.length - 1, i));
-  const it = items[i], nar = isNarration(it), info = it.kind === 'info', plain = nar || info, tok = ++play.tok;
+  const it = items[i], nar = isNarration(it), info = it.kind === 'info', plain = nar || info, tok = ++play.tok, dr = it.dream?.pages;
   if (!instant && !play.paused && i !== play.i) panelDust();  // WebGPU: 前の吹き出しを粒にして流す
   play.i = i;
   const [l, r] = sidesAt(i);
   setSlot(slots.L, l);
   setSlot(slots.R, r);
-  slots.L.target = plain ? .3 : it.right ? 0 : 1;
-  slots.R.target = plain ? .3 : it.right ? 1 : 0;
+  slots.L.target = dr ? 0 : plain ? .3 : it.right ? 0 : 1;
+  slots.R.target = dr ? 0 : plain ? .3 : it.right ? 1 : 0;
   const who = plain ? '' : it.name;
   if (who && who !== play.who) { setName(it); play.nameEnter = 0; play.nameSide = it.right ? 1 : -1; play.pulse = 1; }
   play.who = who;
@@ -1694,8 +1906,12 @@ function go(i, instant = false) {
   hud(i);
   setScene(i);
   play.nar = nar;
+  $('plNar').classList.toggle('dream', !!dr);
+  $('play').classList.toggle('dreaming', !!dr);  // 夢の地は暗いので、明るい表示でも上の表示を明るい字に
+  if (!dr) play.dreamPage = null;
   let box;
-  if (nar) box = narPara(i);
+  if (dr) box = dreamPara(i, fromEnd ? dr.length - 1 : 0);
+  else if (nar) box = narPara(i);
   else {
     play.narLast = -2;
     fillPanel(it, i);
@@ -1705,15 +1921,37 @@ function go(i, instant = false) {
     $('plScroll').scrollTop = 0;
     box = $('plText');
   }
+  startTyping(box, instant, .06);  // 吹き出しが入ってくる動きと重ねて、すぐ打ち始める
+}
+function startTyping(box, instant, delay) {
   play.total = prepTyping(box);
   play.lineH = parseFloat(getComputedStyle(box).lineHeight) || 30;
   play.typed = 0;
-  play.delay = .06;  // 吹き出しが入ってくる動きと重ねて、すぐ打ち始める
+  play.delay = delay;
   play.phase = 'type';
   if (instant || play.paused) finishTyping();
   reveal(Math.floor(play.typed));
   touchAll();
 }
+// 夢の k ページ目を地の文の列に出す（題とページの番号は上に、本文は真ん中寄せ）。戻り値は文字を送る本文の箱
+function dreamPara(i, k) {
+  const d = items[i].dream, list = $('plNarList'), el = document.createElement('div');
+  el.className = 'pl-np pl-dream';
+  el.innerHTML = `<div class="pl-dr-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MOON_PATH}"/></svg>${esc(d.title)}<span>${k + 1} / ${d.pages.length}</span></div>`
+    + `<div class="pl-dr-b">${d.pages[k].map(t => `<p>${inline(t)}</p>`).join('')}</div>`;
+  list.replaceChildren(el);
+  play.dreamPage = { i, k, n: d.pages.length };
+  play.narLast = -2;  // 夢の後の地の文は、列を並べ直して始める
+  play.narSnap = true;
+  play.pageEnter = 0;
+  return el.lastElementChild;
+}
+// 夢のページを送る・戻す（同じ発言の中で）
+function turnPlayDream(dk, instant = false) {
+  const dp = play.dreamPage;
+  startTyping(dreamPara(dp.i, dp.k + dk), instant, .35);
+}
+const dreamMore = dk => { const dp = play.dreamPage; return !!dp && dp.k + dk >= 0 && dp.k + dk < dp.n; };
 // 文字送りを終えて「待ち」にする（待ちが過ぎると次へ）
 function finishTyping() {
   const sp = SPEEDS[play.speed];
@@ -1727,10 +1965,11 @@ function finishTyping() {
 }
 const advance = () => {
   if (play.phase === 'type') finishTyping();
+  else if (dreamMore(1)) turnPlayDream(1);
   else if (play.i + 1 < items.length) go(play.i + 1);
   else toast('最後の発言です', 2000);
 };
-const back = () => { if (play.i > 0) go(play.i - 1, true); };
+const back = () => { if (dreamMore(-1)) turnPlayDream(-1, true); else if (play.i > 0) go(play.i - 1, true, true); };
 // 一時停止は文字送りも待ちもその場で止める（送る・戻るは止めたままでも使える）
 const togglePause = () => { play.paused = !play.paused; syncCtrl(); };
 function setSpeed(v) {
@@ -1762,7 +2001,7 @@ function narPara(i) {
   if (play.narLast !== i - 1 || !list.lastElementChild) {
     list.replaceChildren();
     let j = i;
-    while (j > 0 && i - j < 5 && isNarration(items[j - 1])) j--;
+    while (j > 0 && i - j < 5 && isNarration(items[j - 1]) && !items[j - 1].dream?.pages) j--;
     for (let k = j; k < i; k++) list.append(el(k));
     play.narSnap = true;
   }
@@ -1873,6 +2112,7 @@ function step(dt) {
   play.narVis += ((play.nar ? 1 : 0) - play.narVis) * ease(play.nar ? 6 : 3);
   play.pulse = Math.max(0, play.pulse - dt * .8);
   play.flash = Math.max(0, play.flash - dt * 2.5);
+  play.pageEnter = Math.min(1, (play.pageEnter ?? 1) + dt / .7);
   stepLook(dt);
   for (let c = 0; c < 3; c++) play.tint[c] += (play.tintTo[c] - play.tint[c]) * ease(2.2);
   for (const s of [slots.L, slots.R]) {
@@ -1891,7 +2131,8 @@ function step(dt) {
     if (play.delay > 0) play.delay -= dt;
     else if ((play.typed = Math.min(play.total, play.typed + sp.cps * dt)) >= play.total) finishTyping();
   } else if ((play.holdT += dt) >= play.holdFor) {
-    if (play.i + 1 < items.length) go(play.i + 1);
+    if (dreamMore(1)) turnPlayDream(1);
+    else if (play.i + 1 < items.length) go(play.i + 1);
     else { play.paused = true; syncCtrl(); stopRec(); toast('最後まで再生しました', 2500); }
   }
   revealed = false;
@@ -1902,7 +2143,8 @@ function step(dt) {
     // gpuReveal のときは列を動かさず、写した列のどこを窓に出すか（scroll・win）をシェーダーに渡す
     const list = $('plNarList'), cur = list.lastElementChild, win = mask ? narWin() : $('plNar').clientHeight;
     const y = at ? at.offsetTop + play.lineH : cur.offsetTop + cur.offsetHeight;
-    const want = Math.max(0, y - win * .6);
+    // 夢のページは窓に収まれば真ん中に置き（題も見えるように）、収まらなければ打っている所を追う
+    const want = play.dreamPage && cur.offsetHeight <= win * .92 ? cur.offsetTop + cur.offsetHeight / 2 - win / 2 : Math.max(0, y - win * .6);
     play.narScroll = play.narSnap ? want : play.narScroll + (want - play.narScroll) * ease(5);
     play.narSnap = false;
     layers.panel.rv = null;
@@ -1922,7 +2164,7 @@ function step(dt) {
   revealMask(layers.panel);  // 送った後の位置で
 }
 // 地の文の窓の高さ（CSS の .pl-nar の 64vh）
-const narWin = () => innerHeight * .64;
+const narWin = () => innerHeight * (play.dreamPage ? .8 : .64);  // 夢のページは広い窓（CSS の .pl-nar.dream の 80vh）
 // HTML の部品の置き場所（CSS の px）。重ねる方式では、ここで translate と透明度も当てる
 // 吹き出しは話している人の側の端に寄せ、そちらから入ってくる。大きな名前は話している人の立ち絵に半分ほど重ねる
 function layout() {
@@ -1940,7 +2182,8 @@ function layout() {
     x: px - side * 28 * (1 - e), y: H - 86 - panel.h + 12 * (1 - e),
     alpha: home ? 0 : play.talkVis * (play.nar ? 1 : e), glitch: play.nar ? 0 : (1 - play.enter) ** 2,
   });
-  Object.assign(nar, { x: (W - nar.w) / 2, y: H * .1, alpha: home ? 0 : play.narVis, glitch: 0 });
+  const pe = out(play.pageEnter ?? 1), dk = play.dreamPage ? pe : 1;
+  Object.assign(nar, { x: (W - nar.w) / 2, y: H * .1 + ((H - narWin()) / 2 - H * .1) * look.dream + 10 * (1 - dk), alpha: home ? 0 : play.narVis * dk, glitch: 0 });
   // 大きな名前は吹き出しの上の端に、話す人の側へ寄せて下の方を重ねる（吹き出しの後ろに描くので本文は読める）
   const ne = out(play.nameEnter), ns = play.nameSide, pxL = ns < 0 ? m : W - m - panel.w;
   const nx = (ns < 0 ? pxL + 6 : pxL + panel.w - name.w - 6) + ns * 40 * (1 - ne);
@@ -2154,7 +2397,8 @@ const SCENE0 = { place: null, time: null, weather: null, light: null, dim: 1, ne
 
 // sceneAuto: { items, cues, next }（ログごとに。next 件目の手前まで探した）。scene: { cues, states, known }（外した・足した分を入れたもの。known 件目の手前まで場面が分かる）
 let sceneAuto = null, scene = null;
-const descOf = it => it.kind === 'info' ? '' : isNarration(it) ? it.body : (it.body.match(/\*[^*]+\*/g) || []).join(' ');
+// 夢の文（「施術室」など）で、その後の会話の場所や時刻を変えないよう、夢は手がかりにしない
+const descOf = it => it.kind === 'info' || it.dream ? '' : isNarration(it) ? it.body : (it.body.match(/\*[^*]+\*/g) || []).join(' ');
 const snippet = (t, at, len) => { const s = Math.max(0, at - 14); return (s ? '…' : '') + t.slice(s, at + len + 18).replace(/\*/g, '').replace(/\s+/g, ' ') + '…'; };
 const SCENE_RX = new RegExp(SCENE_CUES.map(([s]) => `(${s})`).join('|'), 'g');
 const sceneSrc = () => sceneAuto?.items === items ? sceneAuto : (sceneAuto = { items, cues: [], next: 0 });
@@ -2245,10 +2489,12 @@ function cueLabel(set) {
 // i 件目の場面を見た目の目標にする（look はここへ毎フレーム少しずつ寄っていく）。
 // まだ手がかりを探していない所は大理石のまま「調べています」と出し、分かったら寄せる。enter: その発言へ移ったとき（稲光を出す）
 function setScene(i, enter = true) {
-  const st = sceneAt(i);
+  const st = sceneAt(i), dreaming = !!items[i]?.dream?.pages;
   lookTo = lookOf(st || SCENE0);
-  if (enter && st) for (let j = lastCue(i); j >= 0 && scene.cues[j].i === i; j--) if (scene.cues[j].set.flash) play.flash = 1;
-  const lbl = 'SCENE · ' + (st ? sceneLabel(st) || '—' : `調べています ${Math.floor(scene.known / items.length * 100)}%`);
+  // 夢の間は星空にする（天気も止める）。夢を出たら元の場面に戻る
+  if (dreaming) Object.assign(lookTo, { dream: 1, rain: 0, snow: 0, fog: 0 });
+  if (enter && st && !dreaming) for (let j = lastCue(i); j >= 0 && scene.cues[j].i === i; j--) if (scene.cues[j].set.flash) play.flash = 1;
+  const lbl = 'SCENE · ' + (dreaming ? '夢' : st ? sceneLabel(st) || '—' : `調べています ${Math.floor(scene.known / items.length * 100)}%`);
   if ($('plSceneLbl').textContent === lbl) return;
   $('plSceneLbl').textContent = lbl;
   touch(layers.hud);
@@ -2266,6 +2512,7 @@ function lookOf(st) {
     win: pl?.win || [0, 0, 0, 0], winA: pl?.win ? 1 : 0, rainWin: rain && pl?.win ? 1 : 0,
     rain: rain ? (out ? 1 : .12) : 0, snow: st.weather === 'snow' ? (out ? 1 : .1) : 0,
     fog: st.weather === 'fog' ? (out ? 1 : .3) : pl?.steam || 0, fogCol: pl?.steam ? [.85, .9, .95] : [.6, .62, .7],
+    dream: 0,  // 夢の星空の濃さ（setScene が夢の項目で 1 にする）
   };
 }
 let look = lookOf(SCENE0), lookTo = lookOf(SCENE0);
@@ -2305,11 +2552,58 @@ void main(){ vec2 a = vec2(gl_VertexID & 1, gl_VertexID >> 1); vUv = a;
 // 背景（半分の解像度で描く）: 場面が分からないときは、ゆっくり流れる暗い大理石模様。話している人の色を雲のように混ぜる。
 // 場面が分かっているときは、その場所らしい部品（壁と床・窓・ブラインドの光・タイル・蛍光灯・ネオン管・ぼけた灯り・街の灯り・床に映る照明）を
 // 重ねて描き、大理石は薄く残す。部品の強さや色は JS の look（lookOf）から受け取る。uv は左下が 0
+// 夢の星空: 暗い地に右上からの淡い光の筋、瞬く小さな星、4 本の光を持つ星、左下の三日月（zeta の夢の画面に寄せた絵）。
+// uv は左下が 0、q は高さで割った位置（横は 0〜asp）。夢の間だけ描く（look.dream）
+const DREAM_SKY_GL = `
+vec3 dreamSky(vec2 uv, vec2 q, float asp, float time){
+  vec3 c = mix(vec3(.05, .048, .062), vec3(.078, .075, .098), uv.y);
+  vec2 d = q - vec2(asp, 1.); float r = length(d), a = atan(d.y, d.x);
+  float rays = pow(.5 + .5 * sin(a * 34. + sin(a * 5. + time * .12) * 2.5), 5.);
+  c += vec3(.52, .54, .72) * (.07 + rays * .045) * exp(-r * 1.7);
+  c += vec3(.26, .22, .44) * .09 * exp(-length(q - vec2(.18, .14)) * 2.4);
+  vec2 g = q * 34., id = floor(g), f = fract(g) - .5; float h = hash(id);
+  if (h > .95) c += vec3(.8, .82, 1.) * smoothstep(.14, 0., length(f - (vec2(hash(id + 1.7), hash(id + 4.1)) - .5) * .6)) * (.22 + .2 * sin(time * (.8 + 2. * h) + h * 60.));
+  vec2 g2 = q * 3.6, id2 = floor(g2); float h2 = hash(id2 + 3.3);
+  if (h2 > .78) {
+    vec2 s = fract(g2) - .5 - (vec2(hash(id2 + 8.1), hash(id2 + 2.9)) - .5) * .56;
+    float sz = .55 + .7 * hash(id2 + 6.6), tw = .55 + .45 * sin(time * (.5 + h2) + h2 * 40.);
+    vec2 e = abs(s) / sz;
+    float star = exp(-e.x * 70.) * exp(-e.y * 9.) + exp(-e.y * 70.) * exp(-e.x * 9.) + exp(-length(e) * 40.) * .8;
+    c += vec3(.78, .8, .95) * star * tw * .7;
+  }
+  vec2 m = q - vec2(.2, .22); float rr = .075;
+  float moon = smoothstep(rr, rr - .006, length(m)) * smoothstep(rr * .86, rr * .86 + .006, length(m - vec2(.05, .036)));
+  c = mix(c, vec3(.2, .2, .27), moon * .9);
+  return c;
+}`;
+const DREAM_SKY_W = `
+fn dreamSky(uv: vec2f, q: vec2f, asp: f32, time: f32) -> vec3f {
+  var c = mix(vec3f(.05, .048, .062), vec3f(.078, .075, .098), uv.y);
+  let d = q - vec2f(asp, 1.); let r = length(d); let a = atan2(d.y, d.x);
+  let rays = pow(.5 + .5 * sin(a * 34. + sin(a * 5. + time * .12) * 2.5), 5.);
+  c += vec3f(.52, .54, .72) * (.07 + rays * .045) * exp(-r * 1.7);
+  c += vec3f(.26, .22, .44) * .09 * exp(-length(q - vec2f(.18, .14)) * 2.4);
+  let g = q * 34.; let id = floor(g); let f = fract(g) - .5; let h = hash(id);
+  if (h > .95) { c += vec3f(.8, .82, 1.) * ss(.14, 0., length(f - (vec2f(hash(id + 1.7), hash(id + 4.1)) - .5) * .6)) * (.22 + .2 * sin(time * (.8 + 2. * h) + h * 60.)); }
+  let g2 = q * 3.6; let id2 = floor(g2); let h2 = hash(id2 + 3.3);
+  if (h2 > .78) {
+    let s = fract(g2) - .5 - (vec2f(hash(id2 + 8.1), hash(id2 + 2.9)) - .5) * .56;
+    let sz = .55 + .7 * hash(id2 + 6.6); let tw = .55 + .45 * sin(time * (.5 + h2) + h2 * 40.);
+    let e = abs(s) / sz;
+    let star = exp(-e.x * 70.) * exp(-e.y * 9.) + exp(-e.y * 70.) * exp(-e.x * 9.) + exp(-length(e) * 40.) * .8;
+    c += vec3f(.78, .8, .95) * star * tw * .7;
+  }
+  let m = q - vec2f(.2, .22); let rr = .075;
+  let moon = ss(rr, rr - .006, length(m)) * ss(rr * .86, rr * .86 + .006, length(m - vec2f(.05, .036)));
+  c = mix(c, vec3f(.2, .2, .27), moon * .9);
+  return c;
+}`;
 const FS_BG = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform float uTime, uPulse; uniform vec3 uTint, uAccent, uAmb, uLight, uSky;
-uniform float uMarble, uNeon, uBokeh, uCity, uBlind, uTile, uTube, uFloor, uDim, uWinA, uRainWin, uLightMode; uniform vec4 uWin; out vec4 o;
+uniform float uMarble, uNeon, uBokeh, uCity, uBlind, uTile, uTube, uFloor, uDim, uWinA, uRainWin, uLightMode, uDream; uniform vec4 uWin; out vec4 o;
 ${NOISE}
+${DREAM_SKY_GL}
 float box(vec2 q, float e){ vec2 d = smoothstep(vec2(0.), vec2(e), q) * smoothstep(vec2(0.), vec2(e), 1. - q); return d.x * d.y; }
 // ぼけた灯り（3 層の丸。縁を少し明るく）
 vec3 bokeh(vec2 p, float t){
@@ -2343,6 +2637,8 @@ float glassRain(vec2 q, float t){
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes, p = gl_FragCoord.xy / uRes.y * 1.5; float t = uTime * .03;
+  // 夢の星空だけのときは、大理石も場面も描かない
+  if (uDream > .999) { o = vec4(dreamSky(uv, gl_FragCoord.xy / uRes.y, uRes.x / uRes.y, uTime), 1.); return; }
   // 大理石
   vec2 mq = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t));
   vec2 mr = vec2(fbm(p + 3. * mq + vec2(1.7, 9.2) + .7 * t), fbm(p + 3. * mq + vec2(8.3, 2.8) - .5 * t));
@@ -2408,6 +2704,7 @@ void main(){
   float cloud = smoothstep(.4, 1., mr.y + mq.x * .4) * (.2 + .14 * uPulse) * mix(.35, 1., uMarble);
   col += uTint * cloud * (1. - uLightMode);
   col *= mix(vec3(1.), mix(vec3(1.), .4 + .7 * uTint, cloud * 1.6), uLightMode);
+  if (uDream > .001) col = mix(col, dreamSky(uv, gl_FragCoord.xy / uRes.y, uRes.x / uRes.y, uTime), uDream);
   o = vec4(col, 1.);
 }`;
 // 手前の天気（立ち絵の上・吹き出しの下に重ねる）: 斜めの雨の筋・雪・霧や湯気。乗算済みアルファ
@@ -2889,7 +3186,7 @@ function render(time) {
   gl.uniform3f(b.uAmb, ...look.amb);
   gl.uniform3f(b.uLight, ...look.light);
   gl.uniform3f(b.uSky, ...look.sky);
-  for (const k of ['marble', 'neon', 'bokeh', 'city', 'blind', 'tile', 'tube', 'floor', 'dim', 'winA', 'rainWin']) {
+  for (const k of ['marble', 'neon', 'bokeh', 'city', 'blind', 'tile', 'tube', 'floor', 'dim', 'winA', 'rainWin', 'dream']) {
     gl.uniform1f(b['u' + k[0].toUpperCase() + k.slice(1)], look[k]);
   }
   gl.uniform4f(b.uWin, ...look.win);
@@ -2957,7 +3254,7 @@ function render(time) {
     const one = (t, dir) => {
       if (!t) return;
       sprite(t.tex, slotGeo(s, t, W, H, time).rect, {
-        bright: .34 + .66 * s.act, sat: .3 + .7 * s.act, p: s.p, dir,
+        bright: .34 + .66 * s.act, sat: .3 + .7 * s.act, p: s.p, dir, alpha: 1 - look.dream,
         mask: t.kind === 'card' ? 1 : t.kind === 'round' ? 2 : 0, fadeB: t.kind === 'cut' ? .16 : 0,
       });
     };
@@ -3051,8 +3348,9 @@ fn sdBub(p: vec2f, b: vec2f, r: vec4f) -> f32 {
 const W_BG = W_COMMON + `
 struct BG { res: vec2f, time: f32, pulse: f32, tint: vec3f, marble: f32, accent: vec3f, neon: f32, amb: vec3f, bokehK: f32,
   light: vec3f, city: f32, sky: vec3f, blind: f32, win: vec4f, tile: f32, tube: f32, floorK: f32, dim: f32,
-  winA: f32, rainWin: f32, lightMode: f32, pad: f32 }
+  winA: f32, rainWin: f32, lightMode: f32, dream: f32 }
 @group(0) @binding(0) var<uniform> B: BG;
+` + DREAM_SKY_W + `
 fn box(q: vec2f, e: f32) -> f32 { return ss(0., e, q.x) * ss(0., e, q.y) * ss(0., e, 1. - q.x) * ss(0., e, 1. - q.y); }
 fn bokeh(p: vec2f, t: f32) -> vec3f {
   var acc = vec3f(0.);
@@ -3086,6 +3384,7 @@ fn glassRain(q: vec2f, t: f32) -> f32 {
 @fragment fn fsBg(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let fc = vec2f(pos.x, B.res.y - pos.y);
   let uv = fc / B.res; let p = fc / B.res.y * 1.5; let t = B.time * .03;
+  if (B.dream > .999) { return vec4f(dreamSky(uv, fc / B.res.y, B.res.x / B.res.y, B.time), 1.); }
   let mq = vec2f(fbm(p + vec2f(0., t)), fbm(p + vec2f(5.2, 1.3) - t));
   let mr = vec2f(fbm(p + 3. * mq + vec2f(1.7, 9.2) + .7 * t), fbm(p + 3. * mq + vec2f(8.3, 2.8) - .5 * t));
   let f = fbm(p + 3.4 * mr);
@@ -3146,6 +3445,7 @@ fn glassRain(q: vec2f, t: f32) -> f32 {
   let cloud = ss(.4, 1., mr.y + mq.x * .4) * (.2 + .14 * B.pulse) * mix(.35, 1., B.marble);
   col += B.tint * cloud * (1. - B.lightMode);
   col *= mix(vec3f(1.), mix(vec3f(1.), .4 + .7 * B.tint, cloud * 1.6), B.lightMode);
+  if (B.dream > .001) { col = mix(col, dreamSky(uv, fc / B.res.y, B.res.x / B.res.y, B.time), B.dream); }
   return vec4f(col, 1.);
 }`;
 
@@ -3240,7 +3540,8 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f }
   }
   if (S.wrap < .5) { c *= step(0., uv.x) * step(uv.x, 1.); }
   var k = S.alpha;
-  if (S.mask > 3.5) { k *= clamp(vUv.y / .24, 0., 1.) * clamp((1. - vUv.y) / .22, 0., 1.); }
+  if (S.mask > 4.5) { k *= clamp(vUv.y / .06, 0., 1.) * clamp((1. - vUv.y) / .06, 0., 1.); }
+  else if (S.mask > 3.5) { k *= clamp(vUv.y / .24, 0., 1.) * clamp((1. - vUv.y) / .22, 0., 1.); }
   else if (S.mask > 2.5) { k *= 1. - ss(-.004, .002, sdBub((vUv - .5) * vec2f(S.asp, 1.), vec2f(S.asp, 1.) * .5, S.rad)); }
   else if (S.mask > 1.5) { k *= 1. - ss(.485, .5, length(vUv - .5)); }
   else if (S.mask > .5) { k *= ss(0., .06, vUv.x) * ss(0., .06, 1. - vUv.x) * ss(0., .06, vUv.y) * ss(0., .06, 1. - vUv.y); }
@@ -3880,7 +4181,7 @@ function gpuRender(time) {
   const rA = ring(slots.L), rB = ring(slots.R);
   const bub = home ? [e.cx * d, e.cy * d, e.hw * d, e.hh * d] : [0, 0, 0, 0], bubR = bubRadii(e).map(v => v * d);
   g.fBg.set([bw, bh, time, play.pulse, ...play.tint, look.marble, ...ACCENT.map(v => v / 255), look.neon, ...look.amb, look.bokeh,
-    ...look.light, look.city, ...look.sky, look.blind, ...look.win, look.tile, look.tube, look.floor, look.dim, look.winA, look.rainWin, lk, 0]);
+    ...look.light, look.city, ...look.sky, look.blind, ...look.win, look.tile, look.tube, look.floor, look.dim, look.winA, look.rainWin, lk, look.dream]);
   const ringCol = play.tint.map((v, n) => .22 * (.55 + .45 * v) * (1 - lk) - [.3, .29, .32][n] * lk);
   // トップは紋章の枠（吹き出しの形）。打ち込み中の印は、角ばらせた側と反対の下に（WebGL2 の render と同じ）
   g.fComp.set([W, H, time, d, ...rA, ...rB, ...ringCol, play.flash, ...bub, ...bubR, ...e.col, home ? e.a : 0,
@@ -3947,13 +4248,13 @@ function gpuRender(time) {
     if (!L.win) return sprite(L.tex, [L.x * d, L.y * d, L.w * d, L.h * d], o ? { ...L, ...o } : L);
     // 地の文の列（gpuReveal）: 写した列のうち窓の分だけを、上下をぼかして出す
     const h = Math.min(L.win, L.h);
-    sprite(L.tex, [L.x * d, L.y * d, L.w * d, h * d], { ...L, crop: [0, L.scroll / L.h, 1, h / L.h], mask: 4 });
+    sprite(L.tex, [L.x * d, L.y * d, L.w * d, h * d], { ...L, crop: [0, L.scroll / L.h, 1, h / L.h], mask: play.dreamPage ? 5 : 4 });
   };
   const portrait = s => {
     const one = (t, dir) => {
       if (!t) return;
       sprite(t.tex, slotGeo(s, t, W, H, time).rect, {
-        bright: .34 + .66 * s.act, sat: .3 + .7 * s.act, p: s.p, dir,
+        bright: .34 + .66 * s.act, sat: .3 + .7 * s.act, p: s.p, dir, alpha: 1 - look.dream,
         mask: t.kind === 'card' ? 1 : t.kind === 'round' ? 2 : 0, fadeB: t.kind === 'cut' ? .16 : 0,
       });
     };
@@ -4248,8 +4549,13 @@ function saveBlob(blob, name) {
 // 目次・見出し・日付・右の列のパネル（hparts）は、HTML-in-Canvas が使えるときは canvas に描き（置き場所 .hm-slot に合わせる）、
 // 使えないときは置き場所の中の HTML のまま。中央のページの本文とボタン（#home の .hm-main）はいつも canvas の上の HTML。
 // 起動するとまずここを出す（URL に #viewer を付けるとビューアから始める）。ログを開くとビューアへ（「再生」から選んだときは再生へ）
-const VERSION = '2.5';
+const VERSION = '2.6';
 const CHANGELOG = [  // [版, 日付, 変わったこと]。新しいものを上に足す
+  ['2.6', '2026-11-23', [
+    'ビューア: zeta で「のぞく」から見る夢を、返答の下の札から開けるように。星空の画面にページごとに出て、←→キー・画面の左右・下のボタンでめくる',
+    '再生: 夢の所では背景が星空に変わり、夢をページごとに文字送りするように',
+    'talklog の古い書き出し（1.1〜1.2.0）に入っていた「のぞく」という名前の発言を、夢の札か地の文として出すように',
+  ]],
   ['2.5', '2026-10-29', [
     'トップ: WebGPU が使えるブラウザではトップも WebGPU で描くように。光の粒が紋章の枠に沿って流れる',
     'トップ（WebGPU・HTML-in-Canvas の広い画面）: ページを替えると、見出し・大きな文字・本文が粒に崩れて、次のページに組み上がるように',
