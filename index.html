@@ -167,6 +167,7 @@ html:has(#dream[open]){overflow:hidden}  /* 開いている間は裏の一覧を
 .picks{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 10px}
 .picks-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .drop-card .hint{font-size:12.5px;color:var(--muted)}
+.drop-card .lk{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .err{color:#ff8a9a!important}
 .drop-mask{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(100,78,215,.18);border:3px dashed var(--accent);font-size:20px;font-weight:700;pointer-events:none}
 body.dragging .drop-mask{display:grid}
@@ -620,6 +621,7 @@ html.busy-on{overflow:hidden}
       <div class="picks-row"><button class="btn big primary" id="btnPick">ファイルを選ぶ</button><button class="btn big" id="btnDir">フォルダを選ぶ</button></div>
     </div>
     <p class="hint">ログをまとめたフォルダを選ぶ（またはドロップする）と、右上の「開く」から一覧で切り替えられます。</p>
+    <p class="hint">ログの画面を SNS などに載せる前に、トップの「使い方」にある<button class="lk" id="btnNotice" type="button">利用上の注意</button>を確かめてください。</p>
     <p class="hint" id="avHint">アイコンは <code>avatars/名前.png</code>（jpg・webp も可、120px 前後の正方形がおすすめ）に置くと自動で使われます。<br>読み込んだ後に「登場人物」から選ぶと、大きな画像も表示サイズに合わせてきれいに縮小されます。</p>
     <p id="err" class="err" hidden></p>
   </div>
@@ -785,6 +787,14 @@ html.busy-on{overflow:hidden}
           <div class="hm-keys"><kbd>クリック / →</kbd><span>送る（文字送り中なら全文を出す）</span><kbd>←</kbd><span>戻る</span><kbd>スペース</kbd><span>一時停止・再開</span><kbd>R</kbd><span>録画を始める・止めて保存</span><kbd>F</kbd><span>全画面</span><kbd>Esc</kbd><span>終了（再生を始めた画面へ戻る。ビューアは再生していた位置から）</span></div>
         </div></div>
         <div class="hm-panel"><h3 class="hm-ph">BROWSER<em>対応ブラウザ</em></h3><div class="hm-pb"><p id="hmSupport">Chrome・Edge などの最近のブラウザで使えます。</p></div></div>
+        <div class="hm-panel" id="hmNotice"><h3 class="hm-ph">NOTICE<em>利用上の注意</em></h3><div class="hm-pb"><ul>
+          <li>Talklog Viewer は zeta 公式のツールではありません。ログはこのブラウザの中だけで読み、zeta にはアクセスしません。</li>
+          <li>読み込むログは、talklog が zeta の画面を自動でスクロールして読み取った物です。この方法が zeta の規約に反するかどうかは運営の判断によるので、talklog の<a href="https://purity0km-droid.github.io/userkit/talklog/#notice" target="_blank" rel="noopener">「利用上の注意」</a>も確かめてください。</li>
+          <li>トークを zeta の外で読み返したり、再生・録画したりすることが、利用規約の禁止事項⑩「本サービスにてユーザーに提供する情報を当社が本サービスの機能として提供する方法以外の方法で利用する行為」にあたるかどうかも、運営の判断によります。</li>
+          <li>アンリミテッドモードで生成された扇情的・暴力的な内容を、SNS などで共有することは運営規約（7）で禁止されています。再生の画面や録画も同じです。</li>
+          <li>他の人が作ったプロットの文や画像は、作者の権利を侵害しないよう気をつけて扱ってください（利用規約の禁止事項⑨・運営規約（9））。</li>
+          <li>使ったことで起きた不利益について、作者は責任を負えません。zeta の<a href="https://zeta-ai.io/ja/policy/terms" target="_blank" rel="noopener">利用規約</a>・<a href="https://mlpingpong.notion.site/1198134480b98064b2edc7cc040cd453" target="_blank" rel="noopener">運営規約</a>を読んだうえで、自分の責任でお使いください。</li>
+        </ul></div></div>
       </section>
       <section class="hm-sec" data-sec="viewer">
         <p class="hm-lead">zeta のトーク画面に近い見た目で、ログを読み返します。吹き出しのテーマ・文字の大きさを変えられ、読んだ位置はログごとに覚えます。検索はブラウザのページ内検索（Ctrl+F）で。</p>
@@ -4555,6 +4565,7 @@ const CHANGELOG = [  // [版, 日付, 変わったこと]。新しいものを�
     'ビューア: zeta で「のぞく」から見る夢を、返答の下の札から開けるように。星空の画面にページごとに出て、←→キー・画面の左右・下のボタンでめくる',
     '再生: 夢の所では背景が星空に変わり、夢をページごとに文字送りするように',
     'talklog の古い書き出し（1.1〜1.2.0）に入っていた「のぞく」という名前の発言を、夢の札か地の文として出すように',
+    '使い方のページに利用上の注意を追加',
   ]],
   ['2.5', '2026-10-29', [
     'トップ: WebGPU が使えるブラウザではトップも WebGPU で描くように。光の粒が紋章の枠に沿って流れる',
@@ -4942,6 +4953,7 @@ $('plPrefs').addEventListener('click', e => { if (e.target === $('plPrefs')) $('
 applyPrefs();
 $('file').addEventListener('cancel', () => { pendingPlay = 0; });
 $('btnHome').onclick = () => showHome();
+$('btnNotice').onclick = () => showHome('howto');
 
 // ---------- 小物 ----------
 function showError(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
