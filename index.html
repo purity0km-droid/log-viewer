@@ -42,10 +42,11 @@ if (/^#viewer\b/.test(location.hash)) document.documentElement.dataset.boot = 'o
   --nar:#adacaf; --nar-icon:#b5b5b7; --muted:#7d7c82; --accent:#7b66f0; --select:#5d31e0;
   --av:40px; --gap:10px; --head:56px; --log-fs:15px; --scale:1;
 }
-/* 吹き出しのテーマ（zeta と同じ 3 種類、zeta のスクショから測った色）。[data-tp] は表示設定の見本用 */
-:root,[data-tp="basic"]{--them-bg:#232325;--them-talk:#fff;--them-act:#b1b0b3;--me-bg:#644ed7;--me-talk:#fff;--me-act:#cbbdff;--me-name:#7b71b9}
-html[data-theme="oreo"],[data-tp="oreo"]{--them-bg:#fff;--them-talk:#000;--them-act:#828282;--me-bg:#3e3e41;--me-talk:#fff;--me-act:#c5c5c6;--me-name:#b9b9b9}
-html[data-theme="taro"],[data-tp="taro"]{--them-bg:#fff;--them-talk:#000;--them-act:#4f4f4f;--me-bg:#ded6ff;--me-talk:#000;--me-act:#6f6b80;--me-name:#7b71b9}
+/* 吹き出しのテーマ（zeta と同じ 3 種類、zeta のスクショから測った色）。[data-tp] は表示設定の見本用。
+   .pl-ph は再生のメッセージのスマホ（再生の明るい表示は吹き出しの色を替えるが、暗い端末の中はビューアのテーマのまま） */
+:root,[data-tp="basic"],.pl-ph{--them-bg:#232325;--them-talk:#fff;--them-act:#b1b0b3;--me-bg:#644ed7;--me-talk:#fff;--me-act:#cbbdff;--me-name:#7b71b9}
+html[data-theme="oreo"],[data-tp="oreo"],html[data-theme="oreo"] .pl-ph{--them-bg:#fff;--them-talk:#000;--them-act:#828282;--me-bg:#3e3e41;--me-talk:#fff;--me-act:#c5c5c6;--me-name:#b9b9b9}
+html[data-theme="taro"],[data-tp="taro"],html[data-theme="taro"] .pl-ph{--them-bg:#fff;--them-talk:#000;--them-act:#4f4f4f;--me-bg:#ded6ff;--me-talk:#000;--me-act:#6f6b80;--me-name:#7b71b9}
 html[data-fs="xs"]{--scale:.8}
 html[data-fs="s"]{--scale:.9}
 html[data-fs="l"]{--scale:1.2}
@@ -54,7 +55,8 @@ html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Pretendard","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-[hidden]{display:none!important}
+/* hidden="until-found"（夢・メッセージの全文）は消さない。display:none にするとページ内検索で当たらない（ブラウザが content-visibility で隠す） */
+[hidden]:not([hidden="until-found"]){display:none!important}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:rgba(128,128,128,.2);padding:.05em .35em;border-radius:4px}
 
 /* ヘッダー */
@@ -121,7 +123,8 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:rgba
 .dr-pages,.dr-none{flex:none;font-size:.86em;color:var(--muted)}
 .dr-peek{flex:none;padding:.28em .95em;border:0;border-radius:999px;background:rgba(255,255,255,.05);color:#c7d2fe;font-size:.86em;line-height:1.5}
 .dr-peek:hover{background:rgba(255,255,255,.1)}
-.dr-full{margin-top:.8em;color:var(--nar)}
+.dr-full{color:var(--nar)}
+.dr-full:not([hidden]){margin-top:.8em}
 .dr-full p{margin:0 0 .7em}
 .dr-fold{padding:.2em .9em;border:1px solid var(--line);border-radius:999px;background:var(--btn);font-size:.84em}
 .dr-mark{display:flex;align-items:center;gap:.45em;font-size:.84em;color:var(--muted)}
@@ -158,6 +161,46 @@ html:has(#dream[open]){overflow:hidden}  /* 開いている間は裏の一覧を
 .dr-foot{position:relative;display:flex;align-items:center;justify-content:space-between;padding:10px 28px max(22px,env(safe-area-inset-bottom))}
 #drNo{font-size:14px;color:#9ca3af;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion: reduce){.dr-star{animation:none}.dr-page{transition:none}}
+/* メッセージの行（zeta の message プラグインの行: 真ん中寄せの小さな灰色の文とスマホの形）。中身は「ひらく」で開くスマホの画面（#phone）に出す。
+   下の .ms-full はページ内検索で当たったときだけ開く（夢の .dr-full と同じ） */
+.msg.mline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;margin-top:-8px;font-size:.82em;line-height:1.6;color:var(--muted);text-align:center}
+.ms-t{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.ms-ic{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ms-n{opacity:.85;font-variant-numeric:tabular-nums}
+.ms-open{padding:.2em .95em;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:#c9c1ff;font-size:.95em;line-height:1.5}
+.ms-open:hover{background:rgba(255,255,255,.11)}
+.ms-none{font-size:.92em;opacity:.8}
+.ms-full{flex-basis:100%;display:flex;flex-direction:column;align-items:center}
+.ms-full:not([hidden]){gap:10px;margin-top:8px}
+/* 吹き出し（一覧の全文・スマホの画面・再生のスマホで共通）。色はビューアの吹き出しのテーマの相手・自分の色 */
+.ms-list{display:flex;flex-direction:column;gap:5px;width:min(380px,100%);font-size:calc(14px * var(--scale));text-align:left}
+.ms-b{max-width:80%;margin:0;padding:.5em .86em;border-radius:1.2em;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--them-bg);color:var(--them-talk);align-self:flex-start}
+.ms-b.r{align-self:flex-end;background:var(--me-bg);color:var(--me-talk)}
+.ms-b.l+.ms-b.r,.ms-b.r+.ms-b.l{margin-top:6px}
+.ms-fold{padding:.2em .9em;border:1px solid var(--line);border-radius:999px;background:var(--btn);font-size:.95em}
+/* スマホの画面: 端末の枠の中に相手の名前と吹き出しを並べる。下のボタンで前・次のメッセージの行へ移る */
+#phone{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+#phone[open]{display:grid;place-items:center}
+#phone::backdrop{background:rgba(8,8,10,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+html:has(#phone[open]){overflow:hidden}
+.ph-dev{position:relative;width:min(390px,calc(100vw - 24px));height:min(760px,calc(100dvh - 32px));border-radius:42px;background:#0e0e10;
+  box-shadow:0 0 0 2px #2d2c33,0 0 0 9px #18171b,0 0 0 10px #34333a,0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.ph-notch{position:absolute;left:50%;top:10px;width:96px;height:26px;border-radius:14px;background:#000;transform:translateX(-50%)}
+.ph-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:46px 10px 10px;border-bottom:1px solid #222126;background:#141417}
+.ph-who{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font-size:12.5px}
+.ph-who b{max-width:100%;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-who small{font-size:10.5px;color:var(--muted)}
+#phAv{width:44px;height:44px;font-size:17px;cursor:default}
+.ph-x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.06)}
+.ph-x:hover{background:rgba(255,255,255,.12)}
+.ph-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ph-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a3940 transparent;padding:14px 14px 18px;outline:0}
+.ph-body .ms-list{width:100%}
+.ph-line{margin:2px 0 12px;text-align:center;font-size:11px;color:var(--muted)}
+.ph-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px max(18px,env(safe-area-inset-bottom));border-top:1px solid #222126;background:#141417;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ph-foot button{padding:.3em .9em;border:1px solid var(--line);border-radius:999px;background:var(--btn);font-size:12px;color:var(--nar)}
+.ph-foot button:hover:not(:disabled){background:var(--btn-hover)}
+.ph-foot button:disabled{opacity:.35;cursor:default}
 
 /* 未読み込み時 */
 .empty{max-width:760px;margin:0 auto;padding:12vh 16px}
@@ -305,6 +348,25 @@ html.playing{overflow:hidden}
 .pl-dream i{color:#c4c3d0}
 .play[data-theme="light"] .pl-nar.dream .pl-nar-list{font-weight:350;color:#eceaf4;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
 .play[data-theme="light"] .pl-dream i{color:#c4c3d0}
+/* 再生のメッセージ: 地の文の列の真ん中にスマホを出し、吹き出しを 1 通ずつ足す（夢のページと同じ広い窓）。
+   スマホは暗い端末のまま（明るい表示でも）。HTML-in-Canvas で写すので、overflow を切る箱（.pl-ph-s）の中に position 付きの要素を置かない */
+.pl-nar.phone{height:80vh}
+.pl-nar.phone .pl-nar-list{padding:40vh 0}
+.pl-nar.phone .pl-nar-mask{-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.play[data-mask] .pl-nar.phone .pl-nar-mask{-webkit-mask-image:none;mask-image:none}
+.pl-ph{display:flex;flex-direction:column;width:min(36vh,360px,calc(100vw - 48px));height:min(66vh,720px);margin:0 auto;border-radius:1.9em;background:#0e0e10;
+  box-shadow:0 0 0 2px #2d2c33,0 0 0 8px #18171b,0 0 0 9px #34333a,0 1.2em 3em rgba(0,0,0,.55);color:#e8e7ea;font-size:.8em;font-weight:350;line-height:1.6;text-shadow:none}
+.pl-ph-h{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:1.6em .9em .7em;border-radius:1.9em 1.9em 0 0;border-bottom:1px solid #232227;background:#151518;font-size:.92em}
+.pl-ph-av{display:grid;place-items:center;width:2.9em;height:2.9em;border-radius:50%;background:var(--pl-c) center/cover no-repeat;color:#fff;font-weight:700}
+.pl-ph-h b{max-width:100%;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-ph-h small{font-size:.8em;color:#8d8c93}
+.pl-ph-s{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:.8em .85em 1em}
+.pl-ph-s .ms-list{width:100%;font-size:1em}
+.pl-ph-f{padding:.55em 1em 1.15em;border-radius:0 0 1.9em 1.9em;border-top:1px solid #232227;background:#151518;font:600 .72em/1.4 var(--hud-font);letter-spacing:.14em;color:#8d8c93;text-align:center;font-variant-numeric:tabular-nums}
+/* 中身の無いメッセージの行は、地の文の列に小さな灰色の 1 行で */
+.pl-mline{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:.86em;font-style:normal;color:#9a99a1}
+.pl-mline svg{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.play[data-theme="light"] .pl-mline{color:#55555c}
 .play[data-theme="light"].dreaming .pl-hud{color:#e6e6ee}
 .play[data-theme="light"].dreaming :is(.pl-lbl,.pl-count span,.pl-no){color:#9a9aa3}
 .play[data-theme="light"].dreaming :is(.pl-title,.pl-scene){color:#b8b8c2}
@@ -682,6 +744,19 @@ html.busy-on{overflow:hidden}
   </div>
 </dialog>
 
+<dialog id="phone" aria-labelledby="phName">
+  <div class="ph-dev">
+    <div class="ph-notch" aria-hidden="true"></div>
+    <div class="ph-head">
+      <span></span>
+      <div class="ph-who"><span class="av" id="phAv" aria-hidden="true"></span><b id="phName"></b><small id="phCount"></small></div>
+      <button class="ph-x" id="phClose" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="ph-body" id="phBody" tabindex="-1"></div>
+    <div class="ph-foot"><button id="phPrev">前のメッセージ</button><span id="phPos" aria-live="polite"></span><button id="phNext">次のメッセージ</button></div>
+  </div>
+</dialog>
+
 <input type="file" id="file" accept=".html,.htm,.json" multiple hidden>
 <input type="file" id="dirInput" webkitdirectory hidden>
 <input type="file" id="avFile" accept="image/*" hidden>
@@ -871,6 +946,17 @@ function dreamCardHtml(it, i) {
   const full = n ? `<div class="dr-full" hidden="until-found">${d.pages.flat().map(t => `<p>${inline(t)}</p>`).join('')}<button class="dr-fold">たたむ</button></div>` : '';
   return `<article class="msg dream">${DREAM_ICON}<div class="col"><div class="dr-card"><b>${esc(d.title)}</b>${act}</div>${full}</div></article>`;
 }
+// メッセージの行のスマホの形（線の絵）
+const PHONE_ICON = '<svg class="ms-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+const msgBubbles = list => list.map(m => `<p class="ms-b ${m.right ? 'r' : 'l'}">${esc(m.text)}</p>`).join('');
+// メッセージの行。中身は「ひらく」で開くスマホの画面（#phone）に出す。下の .ms-full はページ内検索で当たったときだけ開く（夢の札と同じ）
+function msgLineHtml(it, i) {
+  const m = it.msgs, n = m.list ? m.list.length : 0;
+  const act = n ? `<span class="ms-n">${n}通</span><button class="ms-open" data-msg="${i}" aria-label="${esc(m.who || 'メッセージ')}とのやり取りをひらく">ひらく</button>`
+    : '<span class="ms-none">中身は保存されていません</span>';
+  const full = n ? `<div class="ms-full" hidden="until-found"><div class="ms-list">${msgBubbles(m.list)}</div><button class="ms-fold">たたむ</button></div>` : '';
+  return `<article class="msg mline"><span class="ms-t">${PHONE_ICON}${esc(m.line)}</span>${act}${full}</article>`;
+}
 
 let speakers = [], speakerIndex = new Map(), rows = null, posKey = '', loadToken = 0;
 let items = [], logMeta = { title: '', savedAt: '' };   // 表示中のログ（再生で使う）
@@ -915,8 +1001,19 @@ function fromJson(d) {
   const tool = String(d.tool || '');
   return {
     title: String(d.title || ''), savedAt: d.savedAt || '',
-    items: d.items.map(it => normItem({ kind: String(it.kind || ''), name: String(it.name || ''), right: !!it.right, body: String(it.body || '') }, it.dream, tool)),
+    items: d.items.map(it => normItem({ kind: String(it.kind || ''), name: String(it.name || ''), right: !!it.right, body: String(it.body || '') }, it.dream, tool,
+      it.note === 'message' ? it.messages || [] : null)),
   };
+}
+
+// ---------- メッセージ（zeta の message プラグイン。「〜 · メッセージをやり取りしました／届きました」の行と、スマホでのやり取り） ----------
+// talklog 1.4.6〜 は、行を地の文（note: 'message'）で書き出し、中身を読めたときは body に「名前：文」の段落を足して messages: [{ name, right, text }] も持つ。
+// 夢と同じく項目の数と body は変えず、見せ方だけを msgs = { line（行の文）, who（「·」の前の相手の名前）, what（「·」の後）, list（中身。無ければ null） } で変える
+function msgsOf(body, list) {
+  const line = body.replace(/\r\n?/g, '\n').split('\n')[0].trim(), sep = line.indexOf(' · ');
+  const ok = (Array.isArray(list) ? list : []).filter(m => m && typeof m === 'object')
+    .map(m => ({ name: String(m.name || ''), right: !!m.right, text: String(m.text ?? '').trim() })).filter(m => m.text);
+  return { line, who: sep > 0 ? line.slice(0, sep).trim() : '', what: sep > 0 ? line.slice(sep + 3).trim() : line, list: ok.length ? ok : null };
 }
 
 // ---------- 夢（zeta の dream プラグイン。返答の下の「☾ 〜の夢 [のぞく]」で開く、ページに分かれた文） ----------
@@ -925,8 +1022,9 @@ function fromJson(d) {
 //   1.3.0・1.3.1: dream = true、body = 「☾題」の行 + 段落を改行 1 つでつないだ物 → 1 行を 1 段落とみなし、zeta と同じ計算でページに分ける
 //   1.1.x（zeta の更新前）: 札だけの行を「のぞく」の発言（body「☾〜の夢」）と読んでいた → 中身の無い札
 //   1.2.0: 札の付いた地の文を「のぞく」の発言と読んでいた → 地の文に戻し、夢の札があった印を付ける（版で絞る。名前が「のぞく」の人物を巻き込まない）
-function normItem(o, dream, tool) {
+function normItem(o, dream, tool, messages = null) {
   o.dream = null;
+  o.msgs = messages && o.kind === 'narration' ? msgsOf(o.body, messages) : null;
   if (dream && typeof dream === 'object' && Array.isArray(dream.pages)) {
     const pages = dream.pages.map(pg => (Array.isArray(pg) ? pg : [pg]).map(t => String(t ?? '')).filter(t => t.trim())).filter(pg => pg.length);
     o.dream = { title: String(dream.title || '').trim() || dreamFromBody(o.body).title, pages: pages.length ? pages : dreamFromBody(o.body).pages };
@@ -973,12 +1071,14 @@ function fromDom(doc) {
     const bb = m.querySelector('.bb');
     if (!bb) return null;
     const ps = bb.querySelectorAll('p');
+    // メッセージの行（.note）の中身は、行の下のスマホの吹き出し（.ph の .pb。名前は書かれていない）から
+    const note = m.classList.contains('note') ? [...m.querySelectorAll('.ph .pb')].map(p => ({ name: '', right: p.classList.contains('r'), text: p.textContent })) : null;
     return normItem({
       kind: m.classList.contains('nar') ? 'narration' : m.classList.contains('info') ? 'info' : 'speech',
       name: (m.querySelector('.nm')?.textContent || '').trim(),
       right: m.classList.contains('me'),
       body: ps.length ? [...ps].map(md).join('\n ') : md(bb),
-    }, m.classList.contains('dream'), '');
+    }, m.classList.contains('dream'), '', note);
   }).filter(Boolean);
   const title = (doc.querySelector('h1')?.textContent || doc.title.replace(/\s*—\s*talklog\s*$/, '')).trim();
   return { title, savedAt: '', items };
@@ -1020,6 +1120,7 @@ const isNarration = it => it.kind === 'narration' || (!it.name && !it.right && i
 
 function msgHtml(it, i) {
   if (it.dream) return dreamCardHtml(it, i);
+  if (it.msgs) return msgLineHtml(it, i);
   const body = renderBody(it.body);
   if (isNarration(it)) return `<article class="msg nar">${NAR_ICON}<div class="tx">${body}${it.dreamMark ? DREAM_MARK : ''}</div></article>`;
   if (it.kind === 'info') {
@@ -1067,7 +1168,7 @@ function show(data, fallbackTitle, quiet = false) {
 // 箱の高さは文の長さからの見積もり（一度描いた箱は auto で実際の高さを覚える）
 const CHUNK = 200;
 let built = true, pendingJump = null, logDone = 0;   // built: 全件入れ終えた。logDone: 入れ終えた件数
-const estH = it => it.dream ? 50 : 64 + 27 * Math.ceil(Math.max(1, it.body.length) / 36);
+const estH = it => it.dream ? 50 : it.msgs ? 42 : 64 + 27 * Math.ceil(Math.max(1, it.body.length) / 36);
 function chunkHtml(from) {
   let s = '', h = 0;
   for (let i = from, to = Math.min(items.length, from + CHUNK); i < to; i++) { s += msgHtml(items[i], i); h += estH(items[i]); }
@@ -1492,8 +1593,10 @@ $('log').addEventListener('click', e => {
   if (av) openCast(Number(av.dataset.k));
   const peek = e.target.closest('.dr-peek');
   if (peek) openDream(Number(peek.dataset.dream));
-  const fold = e.target.closest('.dr-fold');
+  const fold = e.target.closest('.dr-fold, .ms-fold');
   if (fold) fold.parentElement.setAttribute('hidden', 'until-found');
+  const open = e.target.closest('.ms-open');
+  if (open) openPhone(Number(open.dataset.msg));
 });
 
 // ---------- 夢の画面（zeta の夢の層に近い見た目。ページは ←→・画面の左右・下のボタンでめくり、Esc か × で閉じる） ----------
@@ -1559,6 +1662,44 @@ $('drStage').addEventListener('click', e => {
   const r = $('drStage').getBoundingClientRect();
   turnDream(dream.k + (e.clientX < r.left + r.width / 2 ? -1 : 1));
 });
+
+// ---------- スマホの画面（メッセージの「ひらく」。前・次のボタンと ←→ キーで、中身のあるメッセージの行を移る。Esc・×・外側で閉じる） ----------
+// 閉じたとき、開いた行から移っていたら、一覧をその行へ動かす
+const phone = { i: -1, from: -1 };
+const msgAt = (i, dir) => { for (let j = i + dir; j >= 0 && j < items.length; j += dir) if (items[j].msgs?.list) return j; return -1; };
+function openPhone(i) {
+  if (!items[i]?.msgs?.list) return;
+  phone.from = i;
+  drawPhone(i);
+  $('phone').showModal();
+  $('phBody').focus({ preventScroll: true });
+}
+function drawPhone(i) {
+  const m = items[i].msgs, k = speakerIndex.get(m.who) ?? speakerIndex.get(baseName(m.who));
+  phone.i = i;
+  $('phAv').textContent = initial(m.who || '?');
+  if (k === undefined) $('phAv').removeAttribute('data-k'); else $('phAv').dataset.k = k;
+  $('phName').textContent = m.who || 'メッセージ';
+  $('phCount').textContent = `${m.list.length}通`;
+  $('phBody').innerHTML = `<p class="ph-line">${esc(m.what)}</p><div class="ms-list">${msgBubbles(m.list)}</div>`;
+  $('phBody').scrollTop = 0;
+  $('phPos').textContent = '#' + (i + 1).toLocaleString();
+  $('phPrev').disabled = msgAt(i, -1) < 0;
+  $('phNext').disabled = msgAt(i, 1) < 0;
+}
+const turnPhone = dir => { const j = msgAt(phone.i, dir); if (j >= 0) drawPhone(j); };
+$('phClose').onclick = () => $('phone').close();
+$('phPrev').onclick = () => turnPhone(-1);
+$('phNext').onclick = () => turnPhone(1);
+$('phone').addEventListener('click', e => { if (e.target === $('phone')) $('phone').close(); });
+$('phone').addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  turnPhone(dir);
+});
+$('phone').addEventListener('close', () => { if (phone.i >= 0 && phone.i !== phone.from) jump(phone.i, 'center'); });
 
 // ---------- フォルダ（中のログを一覧から切り替える） ----------
 // lib: { label, dir（Chrome・Edge でフォルダを選んだときのハンドル。無ければ null）, list: [{ name, title, time, count, get() }] }
@@ -1900,26 +2041,29 @@ function revealMask(L) {
 // 一時停止中に送ったとき・戻ったときは、文字送りをせずに全文を出す
 function go(i, instant = false, fromEnd = false) {
   i = Math.max(0, Math.min(items.length - 1, i));
-  const it = items[i], nar = isNarration(it), info = it.kind === 'info', plain = nar || info, tok = ++play.tok, dr = it.dream?.pages;
+  const it = items[i], nar = isNarration(it), info = it.kind === 'info', plain = nar || info, tok = ++play.tok, dr = it.dream?.pages, ms = it.msgs?.list;
   if (!instant && !play.paused && i !== play.i) panelDust();  // WebGPU: 前の吹き出しを粒にして流す
   play.i = i;
   const [l, r] = sidesAt(i);
   setSlot(slots.L, l);
   setSlot(slots.R, r);
-  slots.L.target = dr ? 0 : plain ? .3 : it.right ? 0 : 1;
-  slots.R.target = dr ? 0 : plain ? .3 : it.right ? 1 : 0;
+  slots.L.target = dr ? 0 : ms ? .18 : plain ? .3 : it.right ? 0 : 1;
+  slots.R.target = dr ? 0 : ms ? .18 : plain ? .3 : it.right ? 1 : 0;
   const who = plain ? '' : it.name;
   if (who && who !== play.who) { setName(it); play.nameEnter = 0; play.nameSide = it.right ? 1 : -1; play.pulse = 1; }
   play.who = who;
-  colorOf(who, it.right).then(c => { if (tok === play.tok) setColor(c); });
+  colorOf(ms ? it.msgs.who : who, it.right).then(c => { if (tok === play.tok) setColor(c); });  // メッセージは相手の色
   hud(i);
   setScene(i);
   play.nar = nar;
   $('plNar').classList.toggle('dream', !!dr);
+  $('plNar').classList.toggle('phone', !!ms);
   $('play').classList.toggle('dreaming', !!dr);  // 夢の地は暗いので、明るい表示でも上の表示を明るい字に
   if (!dr) play.dreamPage = null;
+  if (!ms) play.msgPage = null;
   let box;
   if (dr) box = dreamPara(i, fromEnd ? dr.length - 1 : 0);
+  else if (ms) box = msgPara(i, fromEnd ? ms.length - 1 : 0, true);
   else if (nar) box = narPara(i);
   else {
     play.narLast = -2;
@@ -1955,12 +2099,32 @@ function dreamPara(i, k) {
   play.pageEnter = 0;
   return el.lastElementChild;
 }
-// 夢のページを送る・戻す（同じ発言の中で）
-function turnPlayDream(dk, instant = false) {
-  const dp = play.dreamPage;
-  startTyping(dreamPara(dp.i, dp.k + dk), instant, .35);
+// メッセージを地の文の列のスマホに出す: 1 通目から k 通目までを下に寄せて並べ（上にあふれた分はスマホの画面で切れる）、k 通目は打たずに丸ごと出す。
+// 戻り値は空の箱（文字送りが 0 字ですぐ待ちになる。待ちの長さは finishTyping で 1 通の字数から）。enter: 発言に入ったとき（スマホが下から上がる）
+const PH_KEEP = 40;  // スマホに入れておく吹き出しの数（画面に収まるのは十数通。多くても写す像が重くならないように）
+function msgPara(i, k, enter = false) {
+  const m = items[i].msgs, list = $('plNarList'), el = document.createElement('div');
+  const sp = speakers[speakerIndex.get(m.who) ?? speakerIndex.get(baseName(m.who))];
+  // アイコンは data: の画像だけ（avatars/ のファイルを HTML-in-Canvas で写すと、汚染で部品ごと写せなくなるおそれがある）
+  const av = /^data:image\//.test(sp?.url || '') ? ` style="background-image:url('${sp.url}');color:transparent"` : '';
+  el.className = 'pl-np pl-msg';
+  el.innerHTML = `<div class="pl-ph"><div class="pl-ph-h"><span class="pl-ph-av"${av}>${esc(initial(m.who || '?'))}</span><b>${esc(m.who || 'メッセージ')}</b><small>${esc(m.what)}</small></div>`
+    + `<div class="pl-ph-s"><div class="ms-list">${msgBubbles(m.list.slice(Math.max(0, k + 1 - PH_KEEP), k + 1))}</div></div>`
+    + `<div class="pl-ph-f">${k + 1} / ${m.list.length}</div></div><div hidden></div>`;
+  list.replaceChildren(el);
+  play.msgPage = { i, k, n: m.list.length, len: [...m.list[k].text].length };
+  play.narLast = -2;  // メッセージの後の地の文は、列を並べ直して始める
+  play.narSnap = true;
+  if (enter) play.pageEnter = 0;
+  return el.lastElementChild;
 }
-const dreamMore = dk => { const dp = play.dreamPage; return !!dp && dp.k + dk >= 0 && dp.k + dk < dp.n; };
+// 夢のページ・メッセージの 1 通を送る・戻す（同じ発言の中で）
+function turnPage(dk, instant = false) {
+  const mp = play.msgPage, dp = play.dreamPage;
+  if (mp) startTyping(msgPara(mp.i, mp.k + dk), instant, 0);
+  else startTyping(dreamPara(dp.i, dp.k + dk), instant, .35);
+}
+const pageMore = dk => { const p = play.dreamPage || play.msgPage; return !!p && p.k + dk >= 0 && p.k + dk < p.n; };
 // 文字送りを終えて「待ち」にする（待ちが過ぎると次へ）
 function finishTyping() {
   const sp = SPEEDS[play.speed];
@@ -1968,17 +2132,19 @@ function finishTyping() {
   play.delay = 0;
   play.phase = 'hold';
   play.holdT = 0;
-  play.holdFor = sp.base + Math.min(play.total, 500) * sp.per;
+  // メッセージの 1 通は短いので、地の文より短い待ち（置いた後の間 ＋ 字数を読む時間）。スマホが上がってくる最初の 1 通は、その分を足す
+  const mp = play.msgPage;
+  play.holdFor = mp ? sp.base * .45 + mp.len / sp.cps * 1.2 + (play.pageEnter < 1 ? .5 : 0) : sp.base + Math.min(play.total, 500) * sp.per;
   if (!play.nar) $('plPanel').classList.add('done');
   touch(layers.panel);
 }
 const advance = () => {
   if (play.phase === 'type') finishTyping();
-  else if (dreamMore(1)) turnPlayDream(1);
+  else if (pageMore(1)) turnPage(1);
   else if (play.i + 1 < items.length) go(play.i + 1);
   else toast('最後の発言です', 2000);
 };
-const back = () => { if (dreamMore(-1)) turnPlayDream(-1, true); else if (play.i > 0) go(play.i - 1, true, true); };
+const back = () => { if (pageMore(-1)) turnPage(-1, true); else if (play.i > 0) go(play.i - 1, true, true); };
 // 一時停止は文字送りも待ちもその場で止める（送る・戻るは止めたままでも使える）
 const togglePause = () => { play.paused = !play.paused; syncCtrl(); };
 function setSpeed(v) {
@@ -2006,11 +2172,13 @@ function syncCtrl() {
 // 地の文の列に i 件目を足す。直前に足したのが i - 1 件目なら下に続け、そうでなければ（戻った・途中から始めた）
 // 直前に続いていた地の文から並べ直す。列は 8 件まで（古い方から消し、消した分だけスクロールを戻す）
 function narPara(i) {
-  const list = $('plNarList'), el = k => Object.assign(document.createElement('div'), { className: 'pl-np', innerHTML: renderBody(items[k].body) });
+  // 中身の無いメッセージの行は、スマホの形と行の文だけの小さな 1 行に
+  const list = $('plNarList'), el = k => Object.assign(document.createElement('div'), { className: 'pl-np',
+    innerHTML: items[k].msgs ? `<p class="pl-mline">${PHONE_ICON}${esc(items[k].msgs.line)}</p>` : renderBody(items[k].body) });
   if (play.narLast !== i - 1 || !list.lastElementChild) {
     list.replaceChildren();
     let j = i;
-    while (j > 0 && i - j < 5 && isNarration(items[j - 1]) && !items[j - 1].dream?.pages) j--;
+    while (j > 0 && i - j < 5 && isNarration(items[j - 1]) && !items[j - 1].dream?.pages && !items[j - 1].msgs?.list) j--;
     for (let k = j; k < i; k++) list.append(el(k));
     play.narSnap = true;
   }
@@ -2140,7 +2308,7 @@ function step(dt) {
     if (play.delay > 0) play.delay -= dt;
     else if ((play.typed = Math.min(play.total, play.typed + sp.cps * dt)) >= play.total) finishTyping();
   } else if ((play.holdT += dt) >= play.holdFor) {
-    if (dreamMore(1)) turnPlayDream(1);
+    if (pageMore(1)) turnPage(1);
     else if (play.i + 1 < items.length) go(play.i + 1);
     else { play.paused = true; syncCtrl(); stopRec(); toast('最後まで再生しました', 2500); }
   }
@@ -2152,8 +2320,8 @@ function step(dt) {
     // gpuReveal のときは列を動かさず、写した列のどこを窓に出すか（scroll・win）をシェーダーに渡す
     const list = $('plNarList'), cur = list.lastElementChild, win = mask ? narWin() : $('plNar').clientHeight;
     const y = at ? at.offsetTop + play.lineH : cur.offsetTop + cur.offsetHeight;
-    // 夢のページは窓に収まれば真ん中に置き（題も見えるように）、収まらなければ打っている所を追う
-    const want = play.dreamPage && cur.offsetHeight <= win * .92 ? cur.offsetTop + cur.offsetHeight / 2 - win / 2 : Math.max(0, y - win * .6);
+    // 夢のページとメッセージのスマホは窓に収まれば真ん中に置き（題も見えるように）、収まらなければ打っている所を追う
+    const want = (play.dreamPage || play.msgPage) && cur.offsetHeight <= win * .92 ? cur.offsetTop + cur.offsetHeight / 2 - win / 2 : Math.max(0, y - win * .6);
     play.narScroll = play.narSnap ? want : play.narScroll + (want - play.narScroll) * ease(5);
     play.narSnap = false;
     layers.panel.rv = null;
@@ -2173,7 +2341,7 @@ function step(dt) {
   revealMask(layers.panel);  // 送った後の位置で
 }
 // 地の文の窓の高さ（CSS の .pl-nar の 64vh）
-const narWin = () => innerHeight * (play.dreamPage ? .8 : .64);  // 夢のページは広い窓（CSS の .pl-nar.dream の 80vh）
+const narWin = () => innerHeight * (play.dreamPage || play.msgPage ? .8 : .64);  // 夢のページとメッセージは広い窓（CSS の .pl-nar.dream・.phone の 80vh）
 // HTML の部品の置き場所（CSS の px）。重ねる方式では、ここで translate と透明度も当てる
 // 吹き出しは話している人の側の端に寄せ、そちらから入ってくる。大きな名前は話している人の立ち絵に半分ほど重ねる
 function layout() {
@@ -2191,8 +2359,9 @@ function layout() {
     x: px - side * 28 * (1 - e), y: H - 86 - panel.h + 12 * (1 - e),
     alpha: home ? 0 : play.talkVis * (play.nar ? 1 : e), glitch: play.nar ? 0 : (1 - play.enter) ** 2,
   });
-  const pe = out(play.pageEnter ?? 1), dk = play.dreamPage ? pe : 1;
-  Object.assign(nar, { x: (W - nar.w) / 2, y: H * .1 + ((H - narWin()) / 2 - H * .1) * look.dream + 10 * (1 - dk), alpha: home ? 0 : play.narVis * dk, glitch: 0 });
+  // 夢はページごとに少し下から出し、メッセージはスマホが下から上がってくる（1 通ごとには動かさない）
+  const pe = out(play.pageEnter ?? 1), dk = play.dreamPage || play.msgPage ? pe : 1;
+  Object.assign(nar, { x: (W - nar.w) / 2, y: H * .1 + ((H - narWin()) / 2 - H * .1) * look.dream + (play.msgPage ? H * .12 : 10) * (1 - dk), alpha: home ? 0 : play.narVis * dk, glitch: 0 });
   // 大きな名前は吹き出しの上の端に、話す人の側へ寄せて下の方を重ねる（吹き出しの後ろに描くので本文は読める）
   const ne = out(play.nameEnter), ns = play.nameSide, pxL = ns < 0 ? m : W - m - panel.w;
   const nx = (ns < 0 ? pxL + 6 : pxL + panel.w - name.w - 6) + ns * 40 * (1 - ne);
@@ -2406,8 +2575,8 @@ const SCENE0 = { place: null, time: null, weather: null, light: null, dim: 1, ne
 
 // sceneAuto: { items, cues, next }（ログごとに。next 件目の手前まで探した）。scene: { cues, states, known }（外した・足した分を入れたもの。known 件目の手前まで場面が分かる）
 let sceneAuto = null, scene = null;
-// 夢の文（「施術室」など）で、その後の会話の場所や時刻を変えないよう、夢は手がかりにしない
-const descOf = it => it.kind === 'info' || it.dream ? '' : isNarration(it) ? it.body : (it.body.match(/\*[^*]+\*/g) || []).join(' ');
+// 夢の文（「施術室」など）で、その後の会話の場所や時刻を変えないよう、夢は手がかりにしない。メッセージ（離れた所とのやり取り）も同じ
+const descOf = it => it.kind === 'info' || it.dream || it.msgs ? '' : isNarration(it) ? it.body : (it.body.match(/\*[^*]+\*/g) || []).join(' ');
 const snippet = (t, at, len) => { const s = Math.max(0, at - 14); return (s ? '…' : '') + t.slice(s, at + len + 18).replace(/\*/g, '').replace(/\s+/g, ' ') + '…'; };
 const SCENE_RX = new RegExp(SCENE_CUES.map(([s]) => `(${s})`).join('|'), 'g');
 const sceneSrc = () => sceneAuto?.items === items ? sceneAuto : (sceneAuto = { items, cues: [], next: 0 });
@@ -4257,7 +4426,7 @@ function gpuRender(time) {
     if (!L.win) return sprite(L.tex, [L.x * d, L.y * d, L.w * d, L.h * d], o ? { ...L, ...o } : L);
     // 地の文の列（gpuReveal）: 写した列のうち窓の分だけを、上下をぼかして出す
     const h = Math.min(L.win, L.h);
-    sprite(L.tex, [L.x * d, L.y * d, L.w * d, h * d], { ...L, crop: [0, L.scroll / L.h, 1, h / L.h], mask: play.dreamPage ? 5 : 4 });
+    sprite(L.tex, [L.x * d, L.y * d, L.w * d, h * d], { ...L, crop: [0, L.scroll / L.h, 1, h / L.h], mask: play.dreamPage || play.msgPage ? 5 : 4 });
   };
   const portrait = s => {
     const one = (t, dir) => {
@@ -4558,8 +4727,12 @@ function saveBlob(blob, name) {
 // 目次・見出し・日付・右の列のパネル（hparts）は、HTML-in-Canvas が使えるときは canvas に描き（置き場所 .hm-slot に合わせる）、
 // 使えないときは置き場所の中の HTML のまま。中央のページの本文とボタン（#home の .hm-main）はいつも canvas の上の HTML。
 // 起動するとまずここを出す（URL に #viewer を付けるとビューアから始める）。ログを開くとビューアへ（「再生」から選んだときは再生へ）
-const VERSION = '2.6';
+const VERSION = '2.7';
 const CHANGELOG = [  // [版, 日付, 変わったこと]。新しいものを上に足す
+  ['2.7', '2026-12-02', [
+    'ビューア: talklog で中身まで保存したメッセージを、スマホの画面で読めるように。メッセージの行の「ひらく」から開き、前後のメッセージへも移れる',
+    '再生: メッセージの所では画面の真ん中にスマホが出て、やり取りを 1 通ずつ出すように。送る・戻るも 1 通ずつ',
+  ]],
   ['2.6', '2026-11-23', [
     'ビューア: zeta で「のぞく」から見る夢を、返答の下の札から開けるように。星空の画面にページごとに出て、←→キー・画面の左右・下のボタンでめくる',
     '再生: 夢の所では背景が星空に変わり、夢をページごとに文字送りするように',
